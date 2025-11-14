@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>iCalc Pro Max — Smart & Mean (Pro)</title>
+<style>
+  :root{
+    --bg:#f2f5fb; --panel:#fff; --muted:#738291; --accent:#ff9500; --op:#eef3f8;
+    --glass: rgba(0,0,0,0.04);
+  }
+  *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial}
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#e9eef7,#f6f9fc);display:flex;align-items:center;justify-content:center;padding:18px;color:#042}
+  .app{width:100%;max-width:480px;background:var(--panel);border-radius:20px;padding:16px;box-shadow:0 18px 50px rgba(9,20,40,0.08);border:1px solid rgba(0,0,0,0.04)}
+  header{display:flex;align-items:center;gap:12px}
+  .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(180deg,#fff,#f2f2f5);display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid rgba(0,0,0,0.04)}
+  h1{margin:0;font-size:18px}
+  p.lead{margin:0;color:var(--muted);font-size:13px}
+  .display-wrap{margin-top:12px;background:linear-gradient(180deg,#071126,#042033);padding:12px;border-radius:14px;box-shadow:inset 0 -6px 30px rgba(0,0,0,0.25)}
+  .display{font-size:34px;color:#eaf9ff;text-align:right;min-height:56px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:4px 6px;font-weight:700}
+  .sub{font-size:12px;color:rgba(255,255,255,0.65);text-align:right}
+  .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  button.key{padding:16px;border-radius:12px;border:none;background:linear-gradient(180deg,#fff,#f3f6fb);font-size:18px;box-shadow:0 6px 18px rgba(7,20,30,0.06);cursor:pointer;transition:transform .08s}
+  button.key:active{transform:translateY(2px)}
+  .op{background:var(--op)}
+  .equal{background:linear-gradient(180deg,var(--accent),#e58600);color:#fff;font-weight:800}
+  .clear{background:linear-gradient(180deg,#ffdede,#ffcfcd);color:#9b1b1b}
+  .wide{grid-column:span 2}
+  .controls{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .switch{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+  .small{font-size:13px;color:var(--muted)}
+  .progress{height:12px;background:#e6eef9;border-radius:999px;overflow:hidden;margin-top:12px;border:1px solid rgba(0,0,0,0.04);display:none}
+  .bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ffd86b);transition:width .2s linear}
+  .status{margin-top:8px;color:var(--muted);min-height:20px}
+  .result{margin-top:12px;display:none;padding:12px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid rgba(0,0,0,0.04)}
+  .main{font-family:ui-monospace,Menlo,monospace;font-size:16px;color:#052}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{background:#f0f6fb;padding:6px 10px;border-radius:999px;font-size:13px;color:#263a48;border:1px solid rgba(0,0,0,0.03)}
+  .taunt{margin-top:8px;color:#b92a2a;font-weight:800}
+  .panel{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+  .btn-ghost{padding:8px 10px;border-radius:10px;background:transparent;border:1px solid rgba(0,0,0,0.06);cursor:pointer}
+  .history{max-height:160px;overflow:auto;margin-top:12px;border-radius:8px;padding:8px;background:#fbfdff;border:1px solid rgba(0,0,0,0.03)}
+  .history-item{font-size:13px;padding:6px;border-bottom:1px dashed rgba(0,0,0,0.03)}
+  footer{margin-top:10px;font-size:12px;color:var(--muted);text-align:center}
+  @media(max-width:420px){ .display{font-size:28px} button.key{padding:12px;font-size:16px} }
+</style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="iCalc Pro Max">
+    <header>
+      <div class="logo">iC+</div>
+      <div>
+        <h1>iCalc — Pro Max</h1>
+        <p class="lead">12s ritual • Pro UI • TTS • Vibration • Share • History • Insult levels</p>
+      </div>
+    </header>
+
+    <div class="display-wrap" aria-live="polite">
+      <div id="display" class="display">0</div>
+      <div id="sub" class="sub">Operators: + − × ÷ ^ ( ) • Tap buttons or use keyboard • press =</div>
+    </div>
+
+    <div class="keys" role="grid" aria-label="Calculator keys">
+      <button class="key clear" data-op="AC">AC</button>
+      <button class="key op" data-op="(">(</button>
+      <button class="key op" data-op=")">)</button>
+      <button class="key op" data-op="/">÷</button>
+
+      <button class="key" data-num="7">7</button>
+      <button class="key" data-num="8">8</button>
+      <button class="key" data-num="9">9</button>
+      <button class="key op" data-op="*">×</button>
+
+      <button class="key" data-num="4">4</button>
+      <button class="key" data-num="5">5</button>
+      <button class="key" data-num="6">6</button>
+      <button class="key op" data-op="-">−</button>
+
+      <button class="key" data-num="1">1</button>
+      <button class="key" data-num="2">2</button>
+      <button class="key" data-num="3">3</button>
+      <button class="key op" data-op="+">+</button>
+
+      <button class="key wide" data-num="0">0</button>
+      <button class="key" data-num=".">.</button>
+      <button id="equals" class="key equal">=</button>
+    </div>
+
+    <div class="controls">
+      <label class="switch"><input id="soundToggle" type="checkbox" checked> Sounds</label>
+      <label class="switch"><input id="vibToggle" type="checkbox" checked> Vibration</label>
+      <label class="switch"><input id="voiceToggle" type="checkbox" checked> Voice</label>
+      <label class="switch">Insult level:
+        <select id="insultLevel">
+          <option value="soft">Soft</option>
+          <option value="spicy" selected>Spicy</option>
+          <option value="brutal">Brutal</option>
+        </select>
+      </label>
+      <button id="shareBtn" class="btn-ghost">Share PNG</button>
+      <button id="clearHistory" class="btn-ghost">Clear History</button>
+    </div>
+
+    <div class="progress" id="progress"><div id="bar" class="bar"></div></div>
+    <div id="status" class="status" aria-live="polite"></div>
+
+    <div id="result" class="result" role="status" aria-live="polite">
+      <div class="main" id="finalMain"></div>
+      <div class="chips" id="altList"></div>
+      <div class="taunt" id="taunt"></div>
+      <div class="panel">
+        <button id="copyBtn" class="btn-ghost">Copy Result</button>
+        <button id="speakBtn" class="btn-ghost">Speak</button>
+      </div>
+    </div>
+
+    <div class="small" style="margin-top:8px">History (latest first)</div>
+    <div id="history" class="history" aria-live="polite"></div>
+
+    <footer>iCalc Pro Max — handle with humor</footer>
+  </div>
+
+<script>
+/* ================== Audio & Vibration ================== */
+let audioCtx = null;
+function ensureAudio(){ if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+function playClick(){ if(!document.getElementById('soundToggle').checked) return; ensureAudio(); const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type='sine'; o.frequency.value=900; g.gain.value=0.03; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.06); }
+function playTick(){ if(!document.getElementById('soundToggle').checked) return; ensureAudio(); const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type='triangle'; o.frequency.value=720; g.gain.setValueAtTime(0.06,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.12); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.12); }
+function playChime(){ if(!document.getElementById('soundToggle').checked) return; ensureAudio(); const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type='sine'; o.frequency.value=1200; g.gain.value=0.06; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.18); }
+function playBuzz(){ if(!document.getElementById('soundToggle').checked) return; ensureAudio(); const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type='square'; o.frequency.value=180; g.gain.value=0.06; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.18); }
+function vibrate(ms){ if(navigator.vibrate && document.getElementById('vibToggle').checked) navigator.vibrate(ms); }
+
+/* ================== DOM refs ================== */
+const display = document.getElementById('display');
+const status = document.getElementById('status');
+const progress = document.getElementById('progress');
+const bar = document.getElementById('bar');
+const result = document.getElementById('result');
+const finalMain = document.getElementById('finalMain');
+const altList = document.getElementById('altList');
+const tauntEl = document.getElementById('taunt');
+const historyEl = document.getElementById('history');
+const equalsBtn = document.getElementById('equals');
+const shareBtn = document.getElementById('shareBtn');
+const copyBtn = document.getElementById('copyBtn');
+const speakBtn = document.getElementById('speakBtn');
+
+let expr = "";
+const WAIT = 12; // fixed 12 seconds
+
+/* ================== Utils ================== */
+function updateDisplay(){ display.innerText = expr || "0"; }
+function sanitize(s){
+  s = s.replace(/×/g,'*').replace(/÷/g,'/').replace(/,/g,'.').replace(/x(?=\d)/gi,'*');
+  if(!/^[0-9+\-*/^().\s]*$/.test(s)) return null;
+  return s.replace(/\^/g,'**');
+}
+function safeEval(s){
+  const san = sanitize(s);
+  if(san === null) throw new Error("Invalid characters");
+  return Function('"use strict";return ('+san+')')();
+}
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); if(!b) return a; while(b){ [a,b]=[b,a%b]; } return a; }
+function floatToFraction(x, maxDen=1000000){ if(!isFinite(x)) return null; let sign = x<0?-1:1; x=Math.abs(x); if(x===0) return {n:0,d:1}; let a=Math.floor(x), h1=1,k1=0,h=a,k=1,frac=x-a,iter=0; while(Math.abs(h/k - x) > 1e-12 && k < maxDen && iter++<80){ if(frac===0) break; x=1/frac; a=Math.floor(x); const h2=a*h+h1, k2=a*k+k1; h1=h; k1=k; h=h2; k=k2; frac = x-a; } return {n:h*sign,d:k}; }
+function toRoman(num){ num=Math.trunc(num); if(!isFinite(num)) return "N/A"; if(num===0) return "N"; const map=[["M",1000],["CM",900],["D",500],["CD",400],["C",100],["XC",90],["L",50],["XL",40],["X",10],["IX",9],["V",5],["IV",4],["I",1]]; let n=Math.abs(num), out=""; for(const [r,v] of map) while(n>=v){ out+=r; n-=v; } return (num<0?"-":"")+out; }
+function numberToHindi(num){ const ones=["शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ","दस","ग्यारह","बारह","तेरह","चौदह","पंद्रह","सोलह","सत्रह","अठारह","उन्नीस"]; const tens=["","","बीस","तीस","चालीस","पचास","साठ","सत्तर","अस्सी","नब्बे"]; if(num<0) return "नकारात्मक "+numberToHindi(-num); if(num<20) return ones[num]; if(num<100){ let t=Math.floor(num/10), r=num%10; return tens[t]+(r?" "+ones[r]:""); } if(num<1000){ let h=Math.floor(num/100), rem=num%100; return ones[h]+" सौ"+(rem?" "+numberToHindi(rem):""); } if(num<100000){ let th=Math.floor(num/1000), rem=num%1000; return numberToHindi(th)+" हज़ार"+(rem?" "+numberToHindi(rem):""); } if(num<10000000){ let l=Math.floor(num/100000), rem=num%100000; return numberToHindi(l)+" लाख"+(rem?" "+numberToHindi(rem):""); } return num.toString(); }
+function continuedFraction(x, depth=6){ if(!isFinite(x)) return "N/A"; let a=Math.floor(x), res=[a], frac=x-a; for(let i=0;i<depth;i++){ if(Math.abs(frac)<1e-12) break; x=1/frac; a=Math.floor(x); res.push(a); frac=x-a; } return res.join(", "); }
+function nowISO(){ return new Date().toLocaleString(); }
+
+/* ================== Taunts + Messages ================== */
+const fixedSteps = [
+  "Warming up the Pro cores...",
+  "Polishing the equals button for drama...",
+  "Initializing iCalc's emotional filters..."
+];
+const randomPool = [
+  "Inviting SRK to narrate the answer...",
+  "Checking uncle's WhatsApp forwards for accuracy...",
+  "Booting imaginary abacus with extra beads...",
+  "Training hamsters to run faster for better precision...",
+  "Cross-checking with NASA (they shrugged)...",
+  "Watching a 5-second motivational clip about math..."
+];
+
+const BOLLYWOOD = [
+  "Bhai, full drama!",
+  "Mirzapur-level confusion incoming.",
+  "SRK would deliver an interval scene for this.",
+  "Yeh calculation toh interval pe bhi chalta hai."
+];
+
+const MEMES_GLOBAL = [
+  "NPC math detected. Press F to pay respects.",
+  "This answer arrived with a side of chaos.",
+  "Computed with 99% memes, 1% correctness."
+];
+
+const insults = {
+  soft: [
+    "That was easy — you can pat yourself on the back.",
+    "Kinda simple, but good job for trying."
+  ],
+  spicy: [
+    "Bro, that was kindergarten math. Yikes.",
+    "You used the calculator for this? Legendary laziness."
+  ],
+  brutal: [
+    "Dumb human alert. Solve it with your eyes closed next time.",
+    "I weep for your arithmetic dignity. Truly tragic."
+  ]
+};
+
+const savage = [
+  "I formatted this in π and existential crisis.",
+  "Result delivered with melodrama and bhangra.",
+  "Computed via brain.exe — occasional sparks expected."
+];
+
+/* ================== History (localStorage) ================== */
+function loadHistory(){
+  const list = JSON.parse(localStorage.getItem('icalc_history')||'[]');
+  historyEl.innerHTML = '';
+  list.slice().reverse().forEach(item=>{
+    const div = document.createElement('div'); div.className='history-item';
+    div.innerText = `${item.time} • ${item.expr} = ${item.result}`;
+    historyEl.appendChild(div);
+  });
+}
+function pushHistory(expr, result){
+  const list = JSON.parse(localStorage.getItem('icalc_history')||'[]');
+  list.push({time: nowISO(), expr, result});
+  while(list.length > 200) list.shift();
+  localStorage.setItem('icalc_history', JSON.stringify(list));
+  loadHistory();
+}
+document.getElementById('clearHistory').addEventListener('click', ()=>{ localStorage.removeItem('icalc_history'); loadHistory(); });
+
+/* ================== Input handling ================== */
+document.querySelectorAll('[data-num]').forEach(btn=>{
+  btn.addEventListener('click', e=>{
+    expr += btn.dataset.num;
+    updateDisplay(); playClick(); vibrate(8);
+  });
+});
+document.querySelectorAll('[data-op]').forEach(btn=>{
+  btn.addEventListener('click', e=>{
+    const op = btn.dataset.op;
+    if(op === 'AC'){ expr=''; updateDisplay(); hideResult(); status.innerText=''; playBuzz(); return; }
+    expr += op;
+    updateDisplay(); playClick(); vibrate(8);
+  });
+});
+document.addEventListener('keydown', e=>{
+  const allowed = '0123456789+-*/().^';
+  if(allowed.includes(e.key)){ expr += e.key; updateDisplay(); playClick(); }
+  if(e.key === 'Enter'){ equalsBtn.click(); }
+  if(e.key === 'Backspace'){ expr = expr.slice(0,-1); updateDisplay(); playClick(); }
+});
+
+/* ================== Progress (12s mixed) ================== */
+function runProgress(done){
+  const total = WAIT;
+  let steps = [...fixedSteps];
+  while(steps.length < total){
+    const p = randomPool[Math.floor(Math.random()*randomPool.length)];
+    if(!steps.includes(p)) steps.push(p);
+    if(steps.length >= total) break;
+  }
+  while(steps.length < total) steps.push(randomPool[Math.floor(Math.random()*randomPool.length)]);
+  progress.style.display = 'block'; bar.style.width='0%'; status.innerText='';
+  let i=0;
+  const intv = setInterval(()=>{
+    playTick();
+    status.innerText = steps[i] || '';
+    bar.style.width = ((i+1)/total*100) + '%';
+    i++;
+    if(i >= total){ clearInterval(intv); progress.style.display='none'; status.innerText=''; done(); }
+  }, 1000);
+}
+
+/* ================== Creative outputs ================== */
+function makeCreative(value){
+  const alt = [];
+  if(!isFinite(value)){ alt.push(String(value)); return {main:String(value), alt}; }
+  const n = value;
+  alt.push('Decimal: ' + n.toString());
+  alt.push('Rounded(6dp): ' + n.toFixed(6));
+  const f = floatToFraction(n,200000);
+  if(f){ const r=gcd(f.n,f.d); alt.push('Fraction ≈ ' + (f.n/r) + '/' + (f.d/r)); }
+  const pc = n/Math.PI; if(Math.abs(pc) > 1e-4) alt.push('π-form: ' + pc.toFixed(6) + '·π');
+  const ip = Math.trunc(n); if(Math.abs(ip)<=3999) alt.push('Roman (int): ' + toRoman(ip));
+  if(Math.abs(ip)<=10000000) alt.push('Hindi (int): ' + numberToHindi(ip));
+  alt.push('Continued: [' + continuedFraction(n,6) + ']');
+  alt.push('Trig teaser: sin(' + n.toFixed(4) + ')=' + Math.sin(n).toFixed(6));
+  const mains = [
+    'Standard: ' + n.toString(),
+    'Decimal(6dp): ' + n.toFixed(6),
+    'π-style: ' + (n/Math.PI).toFixed(6) + '·π',
+    (f ? 'Reduced frac: ' + (f.n/gcd(f.n,f.d)) + '/' + (f.d/gcd(f.n,f.d)) : 'Frac: n/a'),
+    'Roman int → ' + toRoman(ip),
+    'Hindi int → ' + numberToHindi(ip),
+    'Continued → [' + continuedFraction(n,8) + ']'
+  ];
+  return {main: mains[Math.floor(Math.random()*mains.length)], alt};
+}
+
+/* ================== Insult / taunt selection ================== */
+function pickTaunt(level){
+  if(level==='soft') return insults.soft[Math.floor(Math.random()*insults.soft.length)];
+  if(level==='brutal') return insults.brutal[Math.floor(Math.random()*insults.brutal.length)];
+  return insults.spicy[Math.floor(Math.random()*insults.spicy.length)];
+}
+function mixFlavor(text){
+  if(Math.random() < 0.5) text += ' • ' + (Math.random()<0.5? BOLLYWOOD[Math.floor(Math.random()*BOLLYWOOD.length)] : MEMES_GLOBAL[Math.floor(Math.random()*MEMES_GLOBAL.length)]);
+  return text;
+}
+
+/* ================== Compute handler ================== */
+function hideResult(){ result.style.display='none'; finalMain.innerText=''; altList.innerHTML=''; tauntEl.innerText=''; }
+equalsBtn.addEventListener('click', async ()=>{
+  // resume audio context on user action (some browsers require)
+  ensureAudio(); 
+  hideResult();
+  if(!expr.trim()){ status.innerText = "Type something first."; playBuzz(); return; }
+  let numeric;
+  try{ numeric = safeEval(expr); } catch(e){ status.innerText = "Expression invalid."; playBuzz(); return; }
+
+  // start progress
+  status.innerText = "Preparing Pro ritual...";
+  runProgress(()=>{
+    // after WAIT
+    const easy = isEasy(expr, numeric);
+    if(easy){
+      // show numeric answer plus taunt
+      const ans = (Number.isFinite(numeric) ? numeric : String(numeric));
+      finalMain.innerText = 'Answer: ' + ans;
+      const alt = [];
+      if(Number.isFinite(numeric)){
+        alt.push('Rounded: ' + numeric.toFixed(6));
+        const fr = floatToFraction(numeric,100000);
+        if(fr) alt.push('Fraction: ' + (fr.n/gcd(fr.n,fr.d)) + '/' + (fr.d/gcd(fr.n,fr.d)));
+        alt.push('Roman (int): ' + toRoman(Math.trunc(numeric)));
+      }
+      const level = document.getElementById('insultLevel').value;
+      const ta = mixFlavor(pickTaunt(level));
+      tauntEl.innerText = ta;
+      result.style.display = 'block';
+      pushHistory(expr, ans);
+      playChime();
+      if(document.getElementById('voiceToggle').checked) speak(ta + ' Result is ' + ans);
+      if(document.getElementById('vibToggle').checked) vibrate(120);
+    } else {
+      // creative annoying outputs
+      const creative = makeCreative(numeric);
+      finalMain.innerText = creative.main;
+      altList.innerHTML = '';
+      creative.alt.slice(0,7).forEach(s=>{
+        const d = document.createElement('div'); d.className='chip'; d.innerText = s; altList.appendChild(d);
+      });
+      const savageText = mixFlavor(savage[Math.floor(Math.random()*savage.length)]);
+      tauntEl.innerText = savageText;
+      result.style.display = 'block';
+      pushHistory(expr, creative.main);
+      playChime();
+      if(document.getElementById('voiceToggle').checked) speak(savageText + ' Answer: ' + creative.main);
+      if(document.getElementById('vibToggle').checked) vibrate(220);
+    }
+    status.innerText = "Ritual complete.";
+    expr = "";
+    updateDisplay();
+  });
+});
+
+/* ================== Easy expression heuristic ================== */
+function isEasy(s, numeric){
+  if(!s) return true;
+  const t = s.replace(/\s+/g,'');
+  if(/^[0-9]+$/.test(t)) return true;
+  if(/^[0-9]+[\+\-][0-9]+$/.test(t)){
+    const m = t.match(/^([0-9]+)([\+\-])([0-9]+)$/);
+    if(m && Math.abs(Number(m[1]))<=200 && Math.abs(Number(m[3]))<=200) return true;
+  }
+  if(/^[0-9]+[\*\/][0-9]+$/.test(t)){
+    const m = t.match(/^([0-9]+)([\*\/])([0-9]+)$/);
+    if(m){
+      if(m[2]==='*' && (m[1]==2 || m[3]==2)) return true;
+      if(m[2]==='/' && (m[3]==2)) return true;
+      if(Math.abs(Number(m[1]))<=50 && Math.abs(Number(m[3]))<=50) return true;
+    }
+  }
+  if(Number.isFinite(numeric) && Math.abs(numeric) <= 20 && Number.isInteger(numeric)) return true;
+  return false;
+}
+
+/* ================== Share PNG (draw basic card on canvas) ================== */
+shareBtn.addEventListener('click', ()=>{
+  // draw simple PNG with result + taunt
+  const mainText = finalMain.innerText || display.innerText || 'No result';
+  const ta = tauntEl.innerText || '';
+  const canvas = document.createElement('canvas'); const w=800,h=420; canvas.width=w; canvas.height=h;
+  const ctx = canvas.getContext('2d');
+  // background
+  ctx.fillStyle = '#04122a'; ctx.fillRect(0,0,w,h);
+  // header
+  ctx.fillStyle = '#fff'; ctx.font = '28px Arial'; ctx.fillText('iCalc Pro Max — Result', 28,48);
+  // main
+  ctx.font = 'bold 36px "Courier New", monospace'; ctx.fillStyle='#ffd86b'; wrapText(ctx, mainText, 28,120,740,40);
+  // taunt
+  ctx.font='20px Arial'; ctx.fillStyle='#ff9aa2'; wrapText(ctx, ta, 28,260,740,32);
+  // footer
+  ctx.font='14px Arial'; ctx.fillStyle='#9fbcd3'; ctx.fillText('Generated by iCalc Pro Max', 28, h-28);
+  // download
+  const url = canvas.toDataURL('image/png');
+  const a = document.createElement('a'); a.href = url; a.download = 'iCalc-result.png'; a.click();
+});
+function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+  const words = text.split(' ');
+  let line = '', yy=y;
+  for(let n=0;n<words.length;n++){
+    const test = line + words[n] + ' ';
+    const metrics = ctx.measureText(test);
+    if(metrics.width > maxWidth && n>0){ ctx.fillText(line, x, yy); line = words[n] + ' '; yy += lineHeight; } else { line = test; }
+  }
+  ctx.fillText(line, x, yy);
+}
+
+/* ================== Copy & Speak ================== */
+copyBtn.addEventListener('click', ()=>{
+  const txt = finalMain.innerText || display.innerText || '';
+  navigator.clipboard.writeText(txt).then(()=>{ status.innerText='Result copied to clipboard'; setTimeout(()=>status.innerText='',1500); });
+});
+speakBtn.addEventListener('click', ()=>{ const txt = (tauntEl.innerText || '') + ' ' + (finalMain.innerText || display.innerText || ''); speak(txt); });
+
+function speak(text){
+  if(!document.getElementById('voiceToggle').checked) return;
+  if(!('speechSynthesis' in window)) return;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = 0.95;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utter);
+}
+
+/* ================== init ================== */
+function updateDisplay(){ display.innerText = expr || '0'; }
+function hideResult(){ result.style.display='none'; finalMain.innerText=''; altList.innerHTML=''; tauntEl.innerText=''; }
+loadHistory();
+updateDisplay();
+hideResult();
+
+/* expose AC for dataset */
+document.querySelectorAll('[data-op]').forEach(b=> b.addEventListener('click', () => {})); // already handled earlier
+
+</script>
+</body>
+</html>
